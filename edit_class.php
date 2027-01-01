@@ -1,5 +1,5 @@
 <?php
-session_start();
+require 'security.php';
 include 'db.php';
 
 if (!isset($_SESSION['admin'])) {
@@ -7,9 +7,15 @@ if (!isset($_SESSION['admin'])) {
     exit();
 }
 
-$id = $_GET['id'];
-$result = $conn->query("SELECT * FROM classes WHERE id=$id");
-$class = $result->fetch_assoc();
+$id = (int) ($_GET['id'] ?? 0);
+$stmt = $conn->prepare("SELECT * FROM classes WHERE id = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$class = $stmt->get_result()->fetch_assoc();
+if (!$class) {
+    header("Location: dashboard.php");
+    exit();
+}
 ?>
 
 <!DOCTYPE html>
@@ -22,12 +28,13 @@ $class = $result->fetch_assoc();
     <h2>Edit Class</h2>
 
     <form action="process.php" method="POST">
-        <input type="hidden" name="id" value="<?php echo $class['id']; ?>">
-        <input type="text" name="category" placeholder="Category" value="<?php echo $class['category']; ?>" required>
-        <input type="text" name="plan_name" placeholder="Plan Name" value="<?php echo $class['plan_name']; ?>" required>
-        <input type="text" name="price" placeholder="Price" value="<?php echo $class['price']; ?>" required>
-        <input type="text" name="feature1" placeholder="Feature 1" value="<?php echo $class['feature1']; ?>" required>
-        <input type="text" name="feature2" placeholder="Feature 2" value="<?php echo $class['feature2']; ?>" required>
+        <?php echo csrf_field(); ?>
+        <input type="hidden" name="id" value="<?php echo e($class['id']); ?>">
+        <input type="text" name="category" placeholder="Category" value="<?php echo e($class['category']); ?>" required>
+        <input type="text" name="plan_name" placeholder="Plan Name" value="<?php echo e($class['plan_name']); ?>" required>
+        <input type="text" name="price" placeholder="Price" value="<?php echo e($class['price']); ?>" required>
+        <input type="text" name="feature1" placeholder="Feature 1" value="<?php echo e($class['feature1']); ?>" required>
+        <input type="text" name="feature2" placeholder="Feature 2" value="<?php echo e($class['feature2']); ?>" required>
         <button type="submit" name="edit">Update Class</button>
     </form>
 

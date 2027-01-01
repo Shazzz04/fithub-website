@@ -1,5 +1,5 @@
 <?php
-session_start();
+require 'security.php';
 include 'db.php';
 
 // Admin login details live in config.php, which is not committed
@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     // Check if the login is for admin
     if ($adminUser !== '' && $username === $adminUser && password_verify($password, $adminHash)) {
+        session_regenerate_id(true);
         $_SESSION['admin'] = true;
         header("Location: admin_dashboard.php");
         exit();
@@ -29,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $user = $result->fetch_assoc();
             // Verify the hashed password
             if (password_verify($password, $user['password'])) {
+                session_regenerate_id(true);
                 $_SESSION['user'] = true;
                 header("Location: main.php");
                 exit();

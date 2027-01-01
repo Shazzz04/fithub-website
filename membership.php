@@ -1,8 +1,9 @@
 <?php
-session_start();
+require 'security.php';
 include 'db_supplements.php';
 
-$plan = isset($_GET['plan']) ? $_GET['plan'] : '';
+$plans = ['basic', 'standard', 'premium'];
+$plan = in_array($_GET['plan'] ?? '', $plans, true) ? $_GET['plan'] : 'basic';
 
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -11,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $email = $_POST['email'];
   $phone = $_POST['phone'];
   $location = $_POST['location'];
-  $plan = $_POST['plan'];
+  $plan = in_array($_POST['plan'] ?? '', $plans, true) ? $_POST['plan'] : 'basic';
 
   // Save membership details to the database
   $stmt = $conn->prepare("INSERT INTO memberships (first_name, last_name, email, phone, location, plan) VALUES (?, ?, ?, ?, ?, ?)");
@@ -106,9 +107,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
   <div class="container">
-    <h2>Join the <?php echo ucfirst($plan); ?> Plan</h2>
+    <h2>Join the <?php echo e(ucfirst($plan)); ?> Plan</h2>
     <form id="membershipForm" method="POST" action="membership.php">
-      <input type="hidden" name="plan" value="<?php echo $plan; ?>">
+      <input type="hidden" name="plan" value="<?php echo e($plan); ?>">
       <input type="text" name="firstName" placeholder="First Name" required>
       <input type="text" name="lastName" placeholder="Last Name" required>
       <input type="email" name="email" placeholder="Email" required>
@@ -122,12 +123,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <button type="submit">Submit</button>
       <a href="class.php" class="back-button">Back to Classes</a>
     </form>
-    <div class="success-message" id="successMessage"><?php echo isset($successMessage) ? $successMessage : ''; ?></div>
+    <div class="success-message" id="successMessage"><?php echo e($successMessage ?? ''); ?></div>
   </div>
 
   <script>
     // Show success message if it exists
-    const successMessage = "<?php echo isset($successMessage) ? $successMessage : ''; ?>";
+    const successMessage = <?php echo json_encode($successMessage ?? '', JSON_HEX_TAG | JSON_HEX_AMP); ?>;
     if (successMessage) {
       document.getElementById('successMessage').style.display = 'block';
     }

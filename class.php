@@ -1,4 +1,5 @@
 <?php
+require 'security.php';
 include 'db.php'; // Include the database connection file
 
 $result = $conn->query("SELECT * FROM classes");
@@ -154,11 +155,11 @@ h4 {
         $individual_plans = $conn->query("SELECT * FROM classes WHERE category='Individuals Plan'");
         while ($plan = $individual_plans->fetch_assoc()) { ?>
             <div class="price__card">
-                <h4><?php echo $plan['plan_name']; ?> Plan</h4>
-                <h3>$<?php echo $plan['price']; ?></h3>
-                <p><?php echo $plan['feature1']; ?></p>
-                <p><?php echo $plan['feature2']; ?></p>
-                <a href="membership.php?plan=<?php echo strtolower($plan['plan_name']); ?>" class="price__btn">Join Now</a>
+                <h4><?php echo e($plan['plan_name']); ?> Plan</h4>
+                <h3>$<?php echo e($plan['price']); ?></h3>
+                <p><?php echo e($plan['feature1']); ?></p>
+                <p><?php echo e($plan['feature2']); ?></p>
+                <a href="membership.php?plan=<?php echo urlencode(strtolower($plan['plan_name'])); ?>" class="price__btn">Join Now</a>
             </div>
         <?php } ?>
     </div>
@@ -170,11 +171,11 @@ h4 {
         $couple_plans = $conn->query("SELECT * FROM classes WHERE category='Couples Plan'");
         while ($plan = $couple_plans->fetch_assoc()) { ?>
             <div class="price__card">
-                <h4><?php echo $plan['plan_name']; ?> Plan</h4>
-                <h3>$<?php echo $plan['price']; ?></h3>
-                <p><?php echo $plan['feature1']; ?></p>
-                <p><?php echo $plan['feature2']; ?></p>
-                <a href="membership.php?plan=<?php echo strtolower($plan['plan_name']); ?>" class="price__btn">Join Now</a>
+                <h4><?php echo e($plan['plan_name']); ?> Plan</h4>
+                <h3>$<?php echo e($plan['price']); ?></h3>
+                <p><?php echo e($plan['feature1']); ?></p>
+                <p><?php echo e($plan['feature2']); ?></p>
+                <a href="membership.php?plan=<?php echo urlencode(strtolower($plan['plan_name'])); ?>" class="price__btn">Join Now</a>
             </div>
         <?php } ?>
     </div>
@@ -186,11 +187,11 @@ h4 {
         $student_plans = $conn->query("SELECT * FROM classes WHERE category='Students Plan'");
         while ($plan = $student_plans->fetch_assoc()) { ?>
             <div class="price__card">
-                <h4><?php echo $plan['plan_name']; ?> Plan</h4>
-                <h3>$<?php echo $plan['price']; ?></h3>
-                <p><?php echo $plan['feature1']; ?></p>
-                <p><?php echo $plan['feature2']; ?></p>
-                <a href="membership.php?plan=<?php echo strtolower($plan['plan_name']); ?>" class="price__btn">Join Now</a>
+                <h4><?php echo e($plan['plan_name']); ?> Plan</h4>
+                <h3>$<?php echo e($plan['price']); ?></h3>
+                <p><?php echo e($plan['feature1']); ?></p>
+                <p><?php echo e($plan['feature2']); ?></p>
+                <a href="membership.php?plan=<?php echo urlencode(strtolower($plan['plan_name'])); ?>" class="price__btn">Join Now</a>
             </div>
         <?php } ?>
     </div>

@@ -26,6 +26,13 @@ FitHub is a responsive fitness website designed to motivate users toward healthi
 | `admin_dashboard.php`| Admin controls                      |
 | `db.php`            | Database connection setup            |
 
+## 🔒 Security
+- Admin pages and every product or class change need an admin login
+- Forms that change data carry a token, so other websites can't trigger them
+- Database queries use prepared statements, and text is escaped before it is shown
+- Checkout takes prices from the database, not from the browser
+- Passwords are stored as hashes
+
 ## 🛠 How to Run Locally
 1. Clone the repository:
    git clone https://github.com/Shazzz04/fithub-website.git
@@ -34,7 +41,7 @@ FitHub is a responsive fitness website designed to motivate users toward healthi
    - Enable MySQL
 3. Import the database:
    - Open http://localhost/phpmyadmin
-   - Create a new database (example: fitnessbub)
+   - Create a new database named `membership_system`
    - Go to the Import tab
    - Upload the database.sql file included in the project
    - Click Go

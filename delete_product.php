@@ -1,17 +1,10 @@
 <?php
+require 'security.php';
+require_admin_post();
 include 'db_supplements.php';
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $id = $_POST['id'];
-
-    $sql = "DELETE FROM products WHERE id=$id";
-
-    if ($conn->query($sql) === TRUE) {
-        echo "Product deleted successfully.";
-    } else {
-        echo "Error: " . $sql . "<br>" . $conn->error;
-    }
-
-    $conn->close();
-}
-?>
+$id = (int) ($_POST['id'] ?? 0);
+$stmt = $conn->prepare("DELETE FROM products WHERE id = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+echo "Product deleted successfully.";

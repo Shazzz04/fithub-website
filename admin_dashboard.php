@@ -1,5 +1,5 @@
 <?php
-session_start();
+require 'security.php';
 if (!isset($_SESSION['admin'])) {
   header('Location: admin.php');
   exit();

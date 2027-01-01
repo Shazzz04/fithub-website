@@ -1,8 +1,11 @@
 <?php
 include 'db.php';
 
-$sql = "SELECT * FROM products";
-$result = $conn->query($sql);
+// Current prices from the database, so the shop and the checkout always agree
+$prices = [];
+foreach ($conn->query("SELECT name, price FROM products") as $row) {
+    $prices[$row['name']] = (float) $row['price'];
+}
 ?>
 
 <!DOCTYPE html>
@@ -445,6 +448,14 @@ const productsByCategory = {
   ]
 };
 
+// Use the database price, and hide products the admin has removed
+const dbPrices = <?php echo json_encode((object) $prices, JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+for (const category in productsByCategory) {
+  productsByCategory[category] = productsByCategory[category]
+    .filter(product => product.name in dbPrices)
+    .map(product => ({ ...product, price: dbPrices[product.name] }));
+}
+
 // ======== UI References ========
 const categoryDropdown = document.getElementById("category");
 const productList = document.getElementById("productList");
@@ -504,7 +515,7 @@ function removeFromCart(index) {
 }
 
 function updateQuantity(index, quantity) {
-  cart[index].quantity = parseInt(quantity);
+  cart[index].quantity = Math.max(1, parseInt(quantity) || 1);
   updateCartUI();
   updateCartCount();
   updateCartDrawer();

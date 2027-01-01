@@ -1,5 +1,5 @@
 <?php
-session_start();
+require 'security.php';
 include 'db_supplements.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -8,7 +8,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $address = $_POST['address'];
     $contact1 = $_POST['contact1'];
     $contact2 = $_POST['contact2'];
-    $cart = json_decode($_POST['cart'], true);
+
+    // Rebuild the cart with prices from our database, never the ones sent by the browser
+    $cart = [];
+    $sent = json_decode($_POST['cart'] ?? '', true);
+    $find = $conn->prepare("SELECT name, price, image FROM products WHERE name = ?");
+    foreach (is_array($sent) ? $sent : [] as $item) {
+        $itemName = is_array($item) && is_string($item['name'] ?? null) ? $item['name'] : '';
+        $quantity = is_array($item) ? (int) ($item['quantity'] ?? 0) : 0;
+        $find->bind_param("s", $itemName);
+        $find->execute();
+        $product = $find->get_result()->fetch_assoc();
+        if ($product && $quantity >= 1 && $quantity <= 100) {
+            $cart[] = ['name' => $product['name'], 'price' => (float) $product['price'], 'image' => $product['image'], 'quantity' => $quantity];
+        }
+    }
+    header('Content-Type: application/json');
+    if (!$cart) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Your cart is empty or has items we no longer sell.']);
+        exit;
+    }
 
     // Save order to DB
     $stmt = $conn->prepare("INSERT INTO orders (first_name, last_name, address, contact1, contact2, cart) VALUES (?, ?, ?, ?, ?, ?)");
@@ -215,7 +235,10 @@ form button:hover {
     })
     .then(res => res.json())
     .then(data => {
-      if(data.success){
+      if(!data.success){
+        successMsg.textContent = data.message;
+        successMsg.style.display = 'block';
+      } else {
         successMsg.textContent = data.message;
         successMsg.style.display = 'block';
         backBtn.style.display = 'block';

@@ -1,29 +1,25 @@
 <?php
+require 'security.php';
+require_admin_post();
 include 'db_supplements.php';
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $id = $_POST['id'];
-    $name = $_POST['name'];
-    $price = $_POST['price'];
-    $image = $_FILES['image']['name'];
-    $target = "images/" . basename($image);
+$id = (int) ($_POST['id'] ?? 0);
+$name = trim($_POST['name'] ?? '');
+$price = (float) ($_POST['price'] ?? 0);
+$hasImage = !empty($_FILES['image']['name']);
+$image = $hasImage ? save_product_image($_FILES['image']) : null;
 
-    if ($image) {
-        $sql = "UPDATE products SET name='$name', price='$price', image='$image' WHERE id=$id";
-    } else {
-        $sql = "UPDATE products SET name='$name', price='$price' WHERE id=$id";
-    }
-
-    if ($conn->query($sql) === TRUE) {
-        if ($image && move_uploaded_file($_FILES['image']['tmp_name'], $target)) {
-            echo "Product updated successfully.";
-        } else {
-            echo "Product updated successfully.";
-        }
-    } else {
-        echo "Error: " . $sql . "<br>" . $conn->error;
-    }
-
-    $conn->close();
+if ($name === '' || $price <= 0 || ($hasImage && $image === null)) {
+    http_response_code(400);
+    exit("Enter a name and price. Images must be JPG, PNG or WebP under 2 MB.");
 }
-?>
+
+if ($hasImage) {
+    $stmt = $conn->prepare("UPDATE products SET name = ?, price = ?, image = ? WHERE id = ?");
+    $stmt->bind_param("sdsi", $name, $price, $image, $id);
+} else {
+    $stmt = $conn->prepare("UPDATE products SET name = ?, price = ? WHERE id = ?");
+    $stmt->bind_param("sdi", $name, $price, $id);
+}
+$stmt->execute();
+echo "Product updated successfully.";

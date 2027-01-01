@@ -1,5 +1,5 @@
 <?php
-session_start();
+require 'security.php';
 include 'db.php';
 
 // Check if the user is logged in

@@ -1,38 +1,34 @@
 <?php
-session_start();
+require 'security.php';
 if (!isset($_SESSION['admin'])) {
   header('Location: admin.php');
   exit();
 }
 include 'db_supplements.php';
 
-// Handle form submission for adding/editing supplements
+// Every change is a POST with our own form token
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $id = $_POST['id'];
-  $name = $_POST['name'];
-  $price = $_POST['price'];
-  $image = $_POST['image'];
+  require_admin_post();
+  $id = (int) ($_POST['id'] ?? 0);
 
-  if ($id) {
-    // Update supplement
-    $stmt = $conn->prepare("UPDATE products SET name = ?, price = ?, image = ? WHERE id = ?");
-    $stmt->bind_param("sdsi", $name, $price, $image, $id);
+  if (isset($_POST['delete'])) {
+    $stmt = $conn->prepare("DELETE FROM products WHERE id = ?");
+    $stmt->bind_param("i", $id);
   } else {
-    // Add new supplement
-    $stmt = $conn->prepare("INSERT INTO products (name, price, image) VALUES (?, ?, ?)");
-    $stmt->bind_param("sds", $name, $price, $image);
+    $name = trim($_POST['name'] ?? '');
+    $price = (float) ($_POST['price'] ?? 0);
+    $image = trim($_POST['image'] ?? '');
+    if ($id) {
+      $stmt = $conn->prepare("UPDATE products SET name = ?, price = ?, image = ? WHERE id = ?");
+      $stmt->bind_param("sdsi", $name, $price, $image, $id);
+    } else {
+      $stmt = $conn->prepare("INSERT INTO products (name, price, image) VALUES (?, ?, ?)");
+      $stmt->bind_param("sds", $name, $price, $image);
+    }
   }
   $stmt->execute();
-  $stmt->close();
-}
-
-// Handle delete request
-if (isset($_GET['delete'])) {
-  $id = $_GET['delete'];
-  $stmt = $conn->prepare("DELETE FROM products WHERE id = ?");
-  $stmt->bind_param("i", $id);
-  $stmt->execute();
-  $stmt->close();
+  header('Location: supplement_dashboard.php');
+  exit();
 }
 
 // Fetch all supplements
@@ -91,9 +87,10 @@ $supplements = $conn->query("SELECT * FROM products");
   <div class="container">
     <h2>Manage Supplements</h2>
     <form method="POST" action="supplement_dashboard.php">
+      <?php echo csrf_field(); ?>
       <input type="hidden" name="id" id="supplementId">
       <input type="text" name="name" id="supplementName" placeholder="Supplement Name" required>
-      <input type="number" name="price" id="supplementPrice" placeholder="Price" required>
+      <input type="number" step="0.01" min="0" name="price" id="supplementPrice" placeholder="Price" required>
       <input type="text" name="image" id="supplementImage" placeholder="Image URL" required>
       <button type="submit" class="btn">Save</button>
     </form>
@@ -107,12 +104,16 @@ $supplements = $conn->query("SELECT * FROM products");
       </tr>
       <?php while ($supplement = $supplements->fetch_assoc()) { ?>
       <tr>
-        <td><?php echo $supplement['name']; ?></td>
-        <td><?php echo $supplement['price']; ?></td>
-        <td><img src="<?php echo $supplement['image']; ?>" alt="<?php echo $supplement['name']; ?>" width="50"></td>
+        <td><?php echo e($supplement['name']); ?></td>
+        <td><?php echo e($supplement['price']); ?></td>
+        <td><img src="<?php echo e($supplement['image']); ?>" alt="<?php echo e($supplement['name']); ?>" width="50"></td>
         <td>
-          <button class="btn" onclick="editSupplement(<?php echo $supplement['id']; ?>, '<?php echo $supplement['name']; ?>', <?php echo $supplement['price']; ?>, '<?php echo $supplement['image']; ?>')">Edit</button>
-          <a href="supplement_dashboard.php?delete=<?php echo $supplement['id']; ?>" class="btn" onclick="return confirm('Are you sure you want to delete this supplement?')">Delete</a>
+          <button type="button" class="btn" data-item="<?php echo e(json_encode($supplement)); ?>" onclick="editSupplement(JSON.parse(this.dataset.item))">Edit</button>
+          <form method="POST" action="supplement_dashboard.php" style="display:inline" onsubmit="return confirm('Are you sure you want to delete this supplement?')">
+            <?php echo csrf_field(); ?>
+            <input type="hidden" name="id" value="<?php echo (int) $supplement['id']; ?>">
+            <button type="submit" name="delete" class="btn">Delete</button>
+          </form>
         </td>
       </tr>
       <?php } ?>
@@ -120,7 +121,7 @@ $supplements = $conn->query("SELECT * FROM products");
   </div>
 
   <script>
-    function editSupplement(id, name, price, image) {
+    function editSupplement({ id, name, price, image }) {
       document.getElementById('supplementId').value = id;
       document.getElementById('supplementName').value = name;
       document.getElementById('supplementPrice').value = price;

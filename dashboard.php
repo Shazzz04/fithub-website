@@ -1,5 +1,5 @@
 <?php
-session_start();
+require 'security.php';
 include 'db.php';
 
 if (!isset($_SESSION['admin'])) {
@@ -108,17 +108,35 @@ table a:hover {
 .btn:hover {
     background: #d79447;
 }
-</style>
+
+        /* Buttons that sit inside their own small form */
+        form.inline {
+            display: inline;
+            background: none;
+            padding: 0;
+            margin: 0;
+            border: none;
+            box-shadow: none;
+            width: auto;
+        }
+        form.inline button {
+            width: auto;
+        }
+    </style>
 <body>
     <h2>Manage Classes</h2>
 
     <div class="button-group">
-        <a href="process.php?add_predefined_plans=true" class="btn">Add Predefined Plans</a>
+        <form action="process.php" method="POST" class="inline">
+            <?php echo csrf_field(); ?>
+            <button type="submit" name="add_predefined_plans" class="btn">Add Predefined Plans</button>
+        </form>
         <a href="class.php" class="btn">View Classes</a>
         <a href="logout.php" class="btn">Logout</a>
     </div>
 
     <form action="process.php" method="POST">
+        <?php echo csrf_field(); ?>
         <input type="text" name="category" placeholder="Category" required>
         <input type="text" name="plan_name" placeholder="Plan Name" required>
         <input type="text" name="price" placeholder="Price" required>
@@ -140,12 +158,16 @@ table a:hover {
         <tbody>
             <?php while ($row = $result->fetch_assoc()) { ?>
                 <tr>
-                    <td><?php echo $row['category']; ?></td>
-                    <td><?php echo $row['plan_name']; ?></td>
-                    <td>$<?php echo $row['price']; ?></td>
+                    <td><?php echo e($row['category']); ?></td>
+                    <td><?php echo e($row['plan_name']); ?></td>
+                    <td>$<?php echo e($row['price']); ?></td>
                     <td>
                         <a href="edit_class.php?id=<?php echo $row['id']; ?>" class="btn">Edit</a>
-                        <a href="process.php?delete=<?php echo $row['id']; ?>" class="btn">Delete</a>
+                        <form action="process.php" method="POST" class="inline" onsubmit="return confirm('Delete this class?')">
+                            <?php echo csrf_field(); ?>
+                            <input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>">
+                            <button type="submit" name="delete" class="btn">Delete</button>
+                        </form>
                     </td>
                 </tr>
             <?php } ?>

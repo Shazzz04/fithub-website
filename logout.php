@@ -1,5 +1,5 @@
 <?php
-session_start();
+require 'security.php';
 session_destroy();
 header("Location: admin.php");
 ?>
