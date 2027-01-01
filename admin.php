@@ -2,6 +2,11 @@
 session_start();
 include 'db.php';
 
+// Admin login details live in config.php, which is not committed
+$config = file_exists(__DIR__ . '/config.php') ? require __DIR__ . '/config.php' : [];
+$adminUser = $config['admin_username'] ?? '';
+$adminHash = $config['admin_password_hash'] ?? '';
+
 $error = ''; // Initialize error message variable
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -9,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $password = $_POST['password'];
 
     // Check if the login is for admin
-    if ($username === "admin" && $password === "removed") {
+    if ($adminUser !== '' && $username === $adminUser && password_verify($password, $adminHash)) {
         $_SESSION['admin'] = true;
         header("Location: admin_dashboard.php");
         exit();

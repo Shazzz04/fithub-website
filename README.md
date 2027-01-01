@@ -38,9 +38,12 @@ FitHub is a responsive fitness website designed to motivate users toward healthi
    - Go to the Import tab
    - Upload the database.sql file included in the project
    - Click Go
-4. Move the project into your server directory:
+4. Set the admin login:
+   - Copy `config.example.php` to `config.php`
+   - Add your admin username and a password hash (the command is in the file)
+5. Move the project into your server directory:
    xampp/htdocs/
-5. Run the project in your browser:
+6. Run the project in your browser:
    http://localhost/ASSIG/main.php
    or
    http://localhost/ASSIG
